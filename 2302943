@@ -1,0 +1,221 @@
+// Registration Form JavaScript
+
+document.addEventListener('DOMContentLoaded', function() {
+    const registerForm = document.getElementById('registerForm');
+    
+    if (registerForm) {
+        // Pre-fill course if selected from home page
+        const selectedCourse = localStorage.getItem('selectedCourse');
+        if (selectedCourse) {
+            const courseSelect = document.getElementById('course');
+            if (courseSelect) {
+                // Try to find matching option
+                for (let option of courseSelect.options) {
+                    if (option.text.includes(selectedCourse)) {
+                        option.selected = true;
+                        break;
+                    }
+                }
+            }
+            // Clear storage
+            localStorage.removeItem('selectedCourse');
+        }
+        
+        // Format phone number as user types
+        const phoneInput = document.getElementById('phone');
+        if (phoneInput) {
+            phoneInput.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                
+                // Format as XXX XXX XXX
+                if (value.length > 2 && value.length <= 5) {
+                    value = value.replace(/(\d{2})(\d+)/, '$1 $2');
+                } else if (value.length > 5) {
+                    value = value.replace(/(\d{2})(\d{3})(\d+)/, '$1 $2 $3');
+                }
+                
+                e.target.value = value;
+            });
+        }
+        
+        // Form submission
+        registerForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Validate form
+            if (!validateRegistrationForm()) {
+                alert('Please fill all required fields correctly.');
+                return;
+            }
+            
+            // Get form data
+            const formData = {
+                name: document.getElementById('fullName').value.trim(),
+                phone: '+265' + document.getElementById('phone').value.replace(/\D/g, ''),
+                email: document.getElementById('email').value.trim() || 'Not provided',
+                region: document.getElementById('region').value,
+                course: document.getElementById('course').value,
+                paymentRef: document.getElementById('paymentRef').value.trim(),
+                date: new Date().toLocaleString('en-MW')
+            };
+            
+            // Show loading
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = 'Processing...';
+            submitBtn.disabled = true;
+            
+            // Save registration locally (for demo)
+            saveRegistration(formData);
+            
+            // Prepare WhatsApp message
+            const whatsappMessage = 
+                `*NEW REGISTRATION - Atlanta Kid Academy*\n\n` +
+                `👤 *Name:* ${formData.name}\n` +
+                `📱 *Phone:* ${formData.phone}\n` +
+                `📧 *Email:* ${formData.email}\n` +
+                `📍 *Region:* ${formData.region}\n` +
+                `📚 *Course:* ${getCourseName(formData.course)}\n` +
+                `💰 *Payment Ref:* ${formData.paymentRef}\n` +
+                `📅 *Date:* ${formData.date}\n\n` +
+                `Please verify payment and provide access.`;
+            
+            // Create WhatsApp URL
+            const whatsappUrl = `https://wa.me/265993877386?text=${encodeURIComponent(whatsappMessage)}`;
+            
+            // Reset button after 2 seconds
+            setTimeout(() => {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+                
+                // Show success message
+                alert('✅ Registration successful!\n\nPlease send payment screenshot to WhatsApp for faster verification.');
+                
+                // Clear form
+                registerForm.reset();
+                
+                // Open WhatsApp
+                window.open(whatsappUrl, '_blank');
+                
+                // Redirect to home after 3 seconds
+                setTimeout(() => {
+                    window.location.href = 'index.html?registered=true';
+                }, 3000);
+                
+            }, 2000);
+        });
+    }
+});
+
+// Validate registration form
+function validateRegistrationForm() {
+    const requiredFields = [
+        'fullName',
+        'phone',
+        'region',
+        'password',
+        'course',
+        'paymentRef'
+    ];
+    
+    let isValid = true;
+    
+    requiredFields.forEach(fieldId => {
+        const field = document.getElementById(fieldId);
+        if (field && (!field.value.trim() || field.value === '')) {
+            isValid = false;
+            field.style.borderColor = '#e74c3c';
+            
+            // Add error indicator
+            if (!field.nextElementSibling || !field.nextElementSibling.classList.contains('error')) {
+                const error = document.createElement('small');
+                error.className = 'error';
+                error.textContent = 'Required field';
+                error.style.color = '#e74c3c';
+                field.parentNode.insertBefore(error, field.nextSibling);
+            }
+        } else if (field) {
+            field.style.borderColor = '#3498db';
+            
+            // Remove error
+            if (field.nextElementSibling && field.nextElementSibling.classList.contains('error')) {
+                field.nextElementSibling.remove();
+            }
+            
+            // Specific validations
+            if (fieldId === 'phone') {
+                const digits = field.value.replace(/\D/g, '');
+                if (digits.length !== 9) {
+                    isValid = false;
+                    field.style.borderColor = '#e74c3c';
+                    alert('Phone number must be 9 digits after +265');
+                }
+            }
+            
+            if (fieldId === 'password' && field.value.length < 6) {
+                isValid = false;
+                field.style.borderColor = '#e74c3c';
+                alert('Password must be at least 6 characters');
+            }
+        }
+    });
+    
+    // Check terms
+    const termsCheckbox = document.getElementById('terms');
+    if (termsCheckbox && !termsCheckbox.checked) {
+        isValid = false;
+        alert('Please agree to the terms and conditions');
+    }
+    
+    return isValid;
+}
+
+// Save registration data locally
+function saveRegistration(data) {
+    // Get existing registrations or create new array
+    const existingRegistrations = JSON.parse(localStorage.getItem('aka_registrations') || '[]');
+    
+    // Add new registration
+    existingRegistrations.push({
+        ...data,
+        id: Date.now(),
+        status: 'pending'
+    });
+    
+    // Save back to localStorage
+    localStorage.setItem('aka_registrations', JSON.stringify(existingRegistrations));
+    
+    console.log('Registration saved locally:', data);
+}
+
+// Get course name from value
+function getCourseName(courseValue) {
+    const courses = {
+        'finger-dance': 'Finger Dance Mastery',
+        'vfx-editing': 'VFX Editing Pro',
+        'photo-editing': 'Photo Editing Master',
+        'social-media': 'Social Media Growth',
+        'all-access': 'All Access Pass'
+    };
+    
+    return courses[courseValue] || courseValue;
+}
+
+// Format currency in MWK
+function formatMWK(amount) {
+    return amount.toLocaleString('en-MW') + ' MWK';
+}
+
+// Simple password strength check
+function checkPasswordStrength(password) {
+    if (password.length < 6) return 'weak';
+    if (password.length < 8) return 'medium';
+    
+    const hasNumber = /\d/.test(password);
+    const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+    
+    if (hasNumber && hasSpecial) return 'strong';
+    if (hasNumber || hasSpecial) return 'good';
+    
+    return 'medium';
+}

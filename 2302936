@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Atlanta Kid Academy</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="register-page">
+    <div class="container">
+        <div class="registration-form">
+            <h2>Create Account</h2>
+            <p>Join Atlanta Kid Academy</p>
+            
+            <form id="registerForm">
+                <!-- Personal Info -->
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="fullName" placeholder="Your full name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="phone" placeholder="099 123 4567" pattern="[0-9]{9}" required>
+                    <small>Enter 9 digits after +265</small>
+                </div>
+                
+                <div class="form-group">
+                    <label>Email (Optional)</label>
+                    <input type="email" id="email" placeholder="your@email.com">
+                </div>
+                
+                <div class="form-group">
+                    <label>Region in Malawi</label>
+                    <select id="region" required>
+                        <option value="">Select region</option>
+                        <option value="northern">Northern Region</option>
+                        <option value="central">Central Region</option>
+                        <option value="southern">Southern Region</option>
+                    </select>
+                </div>
+                
+                <!-- Account Info -->
+                <div class="form-group">
+                    <label>Create Password</label>
+                    <input type="password" id="password" required minlength="6">
+                </div>
+                
+                <div class="form-group">
+                    <label>Select Course</label>
+                    <select id="course" required>
+                        <option value="">Choose course</option>
+                        <option value="finger-dance">Finger Dance - 15,000 MWK</option>
+                        <option value="vfx-editing">VFX Editing - 15,000 MWK</option>
+                        <option value="photo-editing">Photo Editing - 15,000 MWK</option>
+                        <option value="social-media">Social Media - 15,000 MWK</option>
+                        <option value="all-access">All Courses - 40,000 MWK</option>
+                    </select>
+                </div>
+                
+                <!-- Payment Info -->
+                <div class="payment-section">
+                    <h3>Payment Instructions</h3>
+                    
+                    <div class="payment-method">
+                        <h4>TNM Mpamba</h4>
+                        <p>Send 15,000 MWK to:</p>
+                        <p><strong>Amosi Banda</strong></p>
+                        <p><strong>+265 892 433 545</strong></p>
+                    </div>
+                    
+                    <div class="payment-method">
+                        <h4>Airtel Money</h4>
+                        <p>Send 15,000 MWK to:</p>
+                        <p><strong>Linly Zimba</strong></p>
+                        <p><strong>+265 992 714 572</strong></p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Payment Reference/Receipt Number</label>
+                        <input type="text" id="paymentRef" placeholder="Transaction ID" required>
+                    </div>
+                    
+                    <div class="whatsapp-note">
+                        <p><strong>WhatsApp:</strong> Send payment screenshot to +265 993 877 386</p>
+                    </div>
+                </div>
+                
+                <!-- Terms -->
+                <div class="form-group terms">
+                    <input type="checkbox" id="terms" required>
+                    <label for="terms">I agree to terms and conditions</label>
+                </div>
+                
+                <button type="submit" class="submit-btn">Complete Registration</button>
+                
+                <p class="login-link">
+                    Already have account? <a href="#">Login here</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        // Simple form validation
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form data
+            const formData = {
+                name: document.getElementById('fullName').value,
+                phone: document.getElementById('phone').value,
+                course: document.getElementById('course').value,
+                paymentRef: document.getElementById('paymentRef').value
+            };
+            
+            // Show success message
+            alert('Registration submitted! We will contact you within 24 hours after payment verification.');
+            
+            // Clear form
+            this.reset();
+            
+            // Redirect to WhatsApp for payment confirmation
+            const whatsappMessage = `Hello! I registered for Atlanta Kid Academy.\nName: ${formData.name}\nPhone: ${formData.phone}\nCourse: ${formData.course}\nPayment Ref: ${formData.paymentRef}`;
+            const whatsappUrl = `https://wa.me/265993877386?text=${encodeURIComponent(whatsappMessage)}`;
+            
+            // Open WhatsApp
+            window.open(whatsappUrl, '_blank');
+        });
+    </script>
+</body>
+</html>
